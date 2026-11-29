@@ -1,0 +1,32 @@
+name: iPhone-App bauen
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unsigned iPhone build
+        run: bash scripts/build-unsigned.sh
+      - name: IPA herunterladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: LidarFenster-iPhone
+          path: |
+            build/LidarFenster-unsigned.ipa
+            build/SHA256.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build-Protokoll
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Build-Protokoll
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
+          retention-days: 14
